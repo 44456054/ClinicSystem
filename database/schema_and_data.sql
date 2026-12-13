@@ -13,6 +13,24 @@ GO
 -- حذف الجداول إن كانت موجودة (الجدول الفرعي أولاً بسبب المفتاح الأجنبي)
 IF OBJECT_ID('dbo.Appointments', 'U') IS NOT NULL DROP TABLE dbo.Appointments;
 IF OBJECT_ID('dbo.Patients', 'U') IS NOT NULL DROP TABLE dbo.Patients;
+IF OBJECT_ID('dbo.Users', 'U') IS NOT NULL DROP TABLE dbo.Users;
+GO
+
+-- =====================================================
+-- جدول المستخدمين (لتسجيل الدخول)
+-- =====================================================
+CREATE TABLE Users (
+    UserID    INT IDENTITY(1,1) PRIMARY KEY,
+    Username  NVARCHAR(50)  NOT NULL UNIQUE,
+    Password  NVARCHAR(50)  NOT NULL,
+    FullName  NVARCHAR(100) NOT NULL,
+    Role      NVARCHAR(20)  NOT NULL CHECK (Role IN (N'مدير', N'موظف'))
+);
+GO
+
+INSERT INTO Users (Username, Password, FullName, Role) VALUES
+('admin',     '1234', N'مدير النظام',    N'مدير'),
+('reception', '1234', N'موظف الاستقبال', N'موظف');
 GO
 
 -- =====================================================

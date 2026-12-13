@@ -14,14 +14,28 @@ namespace ClinicSystem
         int selectedPatientId = 0;
         int selectedAppointmentId = 0;
 
-        public MainForm()
+        // المستخدم اللي سجّل دخول
+        User currentUser;
+
+        public MainForm(User user)
         {
             InitializeComponent();
+            currentUser = user;
         }
 
         // ===================== عند فتح البرنامج =====================
         private void MainForm_Load(object sender, EventArgs e)
         {
+            // الترحيب بالمستخدم في عنوان النافذة
+            this.Text = "نظام إدارة العيادة - مرحباً " + currentUser.FullName + " (" + currentUser.Role + ")";
+
+            // الموظف لا يستطيع الحذف، فقط المدير
+            if (!currentUser.IsAdmin())
+            {
+                btnDeletePatient.Enabled = false;
+                btnDeleteApp.Enabled = false;
+            }
+
             cmbGender.Items.Add("ذكر");
             cmbGender.Items.Add("أنثى");
             cmbGender.SelectedIndex = 0;
@@ -177,6 +191,54 @@ namespace ClinicSystem
             ClearPatientFields();
         }
 
+        // سجل المريض: كل مواعيده + إجمالي المدفوع
+        private void btnPatientHistory_Click(object sender, EventArgs e)
+        {
+            if (selectedPatientId == 0)
+            {
+                MessageBox.Show("اختر مريضاً من الجدول أولاً.", "تنبيه");
+                return;
+            }
+
+            try
+            {
+                List<Appointment> all = appointmentRepo.GetAll("الكل");
+
+                string report = "";
+                int count = 0;
+                decimal totalPaid = 0;
+
+                foreach (Appointment a in all)
+                {
+                    if (a.PatientId == selectedPatientId)
+                    {
+                        count++;
+                        report += a.AppointmentDate.ToString("yyyy/MM/dd HH:mm") + "  |  " + a.Department +
+                                  "  |  " + a.Fee + " ريال  |  " + a.Status + "\n";
+
+                        if (a.Status == "مكتمل")
+                            totalPaid += a.Fee;
+                    }
+                }
+
+                if (count == 0)
+                {
+                    MessageBox.Show("لا توجد مواعيد لهذا المريض.", "سجل المريض");
+                    return;
+                }
+
+                report += "\nعدد المواعيد: " + count;
+                report += "\nإجمالي المدفوع: " + totalPaid + " ريال";
+
+                MessageBox.Show(report, "سجل المريض: " + txtName.Text, MessageBoxButtons.OK, MessageBoxIcon.Information,
+                                MessageBoxDefaultButton.Button1, MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "خطأ");
+            }
+        }
+
         private void txtSearchPatient_TextChanged(object sender, EventArgs e)
         {
             LoadPatients();
@@ -245,6 +307,11 @@ namespace ClinicSystem
 
                 Appointment a = new Appointment(0, (int)cmbPatient.SelectedValue, dtpAppDate.Value,
                                                 cmbDepartment.Text, numFee.Value, cmbStatus.Text);
+
+                // منع تعارض المواعيد
+                if (a.Status != "ملغي" && appointmentRepo.HasConflict(a.Department, a.AppointmentDate, 0))
+                    throw new Exception("يوجد موعد آخر في قسم " + a.Department + " خلال نصف ساعة من هذا الوقت.\nاختر وقتاً آخر.");
+
                 appointmentRepo.Add(a);
 
                 MessageBox.Show("تم حجز الموعد بنجاح.", "تم");
@@ -276,6 +343,11 @@ namespace ClinicSystem
 
                 Appointment a = new Appointment(selectedAppointmentId, (int)cmbPatient.SelectedValue, dtpAppDate.Value,
                                                 cmbDepartment.Text, numFee.Value, cmbStatus.Text);
+
+                // منع تعارض المواعيد (نستثني الموعد نفسه)
+                if (a.Status != "ملغي" && appointmentRepo.HasConflict(a.Department, a.AppointmentDate, selectedAppointmentId))
+                    throw new Exception("يوجد موعد آخر في قسم " + a.Department + " خلال نصف ساعة من هذا الوقت.\nاختر وقتاً آخر.");
+
                 appointmentRepo.Update(a);
 
                 MessageBox.Show("تم تعديل الموعد بنجاح.", "تم");

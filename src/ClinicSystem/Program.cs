@@ -12,7 +12,14 @@ namespace ClinicSystem
             Thread.CurrentThread.CurrentUICulture = new CultureInfo("en-US");
 
             ApplicationConfiguration.Initialize();
-            Application.Run(new MainForm());
+
+            // نعرض شاشة الدخول أولاً
+            LoginForm login = new LoginForm();
+            if (login.ShowDialog() == DialogResult.OK)
+            {
+                // إذا نجح الدخول نفتح الشاشة الرئيسية
+                Application.Run(new MainForm(login.LoggedUser));
+            }
         }
     }
 }

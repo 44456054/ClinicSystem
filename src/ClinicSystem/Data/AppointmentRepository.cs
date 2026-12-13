@@ -45,6 +45,27 @@ namespace ClinicSystem.Data
             return list;
         }
 
+        // التحقق من تعارض المواعيد:
+        // هل يوجد موعد آخر (غير ملغي) في نفس القسم خلال نصف ساعة من نفس الوقت؟
+        public bool HasConflict(string department, DateTime date, int excludeId)
+        {
+            string sql = "SELECT COUNT(*) FROM Appointments " +
+                         "WHERE Department = @dept AND Status <> N'ملغي' AND AppointmentID <> @id " +
+                         "AND ABS(DATEDIFF(MINUTE, AppointmentDate, @date)) < 30";
+
+            using (SqlConnection conn = DbHelper.GetConnection())
+            {
+                SqlCommand cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@dept", department);
+                cmd.Parameters.AddWithValue("@id", excludeId);
+                cmd.Parameters.AddWithValue("@date", date);
+                conn.Open();
+
+                int count = Convert.ToInt32(cmd.ExecuteScalar());
+                return count > 0;
+            }
+        }
+
         // INSERT: حجز موعد
         public void Add(Appointment a)
         {

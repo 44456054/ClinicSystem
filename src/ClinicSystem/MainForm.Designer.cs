@@ -35,6 +35,7 @@ namespace ClinicSystem
             this.btnUpdatePatient = new System.Windows.Forms.Button();
             this.btnDeletePatient = new System.Windows.Forms.Button();
             this.btnClearPatient = new System.Windows.Forms.Button();
+            this.btnPatientHistory = new System.Windows.Forms.Button();
             this.lblSearch = new System.Windows.Forms.Label();
             this.txtSearchPatient = new System.Windows.Forms.TextBox();
             this.lblPatientCount = new System.Windows.Forms.Label();
@@ -114,9 +115,10 @@ namespace ClinicSystem
             this.grpPatient.Controls.Add(this.btnUpdatePatient);
             this.grpPatient.Controls.Add(this.btnDeletePatient);
             this.grpPatient.Controls.Add(this.btnClearPatient);
+            this.grpPatient.Controls.Add(this.btnPatientHistory);
             this.grpPatient.Location = new System.Drawing.Point(660, 10);
             this.grpPatient.Name = "grpPatient";
-            this.grpPatient.Size = new System.Drawing.Size(320, 390);
+            this.grpPatient.Size = new System.Drawing.Size(320, 440);
             this.grpPatient.TabIndex = 0;
             this.grpPatient.TabStop = false;
             this.grpPatient.Text = "بيانات المريض";
@@ -209,6 +211,17 @@ namespace ClinicSystem
             this.btnClearPatient.Text = "مسح الحقول";
             this.btnClearPatient.UseVisualStyleBackColor = false;
             this.btnClearPatient.Click += new System.EventHandler(this.btnClearPatient_Click);
+
+            this.btnPatientHistory.BackColor = System.Drawing.Color.FromArgb(124, 58, 237);
+            this.btnPatientHistory.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnPatientHistory.ForeColor = System.Drawing.Color.White;
+            this.btnPatientHistory.Location = new System.Drawing.Point(25, 382);
+            this.btnPatientHistory.Name = "btnPatientHistory";
+            this.btnPatientHistory.Size = new System.Drawing.Size(265, 38);
+            this.btnPatientHistory.TabIndex = 9;
+            this.btnPatientHistory.Text = "سجل المريض";
+            this.btnPatientHistory.UseVisualStyleBackColor = false;
+            this.btnPatientHistory.Click += new System.EventHandler(this.btnPatientHistory_Click);
 
             // ----- البحث -----
             this.lblSearch.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
@@ -500,6 +513,7 @@ namespace ClinicSystem
         private System.Windows.Forms.Button btnUpdatePatient;
         private System.Windows.Forms.Button btnDeletePatient;
         private System.Windows.Forms.Button btnClearPatient;
+        private System.Windows.Forms.Button btnPatientHistory;
         private System.Windows.Forms.Label lblSearch;
         private System.Windows.Forms.TextBox txtSearchPatient;
         private System.Windows.Forms.Label lblPatientCount;
