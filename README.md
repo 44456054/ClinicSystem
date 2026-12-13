@@ -68,7 +68,7 @@ src/ClinicSystem/
 2. افتح ملف الحل `src/ClinicSystem.sln` باستخدام **Visual Studio 2022** (يتطلب .NET 8).
 3. عدّل اسم السيرفر في جملة الاتصال داخل `src/ClinicSystem/Data/DbHelper.cs` ليطابق جهازك (مثل `.\\SQLEXPRESS` أو `localhost`).
 4. شغّل البرنامج (`F5`) وجرّب عمليات الإضافة والعرض والتعديل والحذف.
-
+5. بيانات الدخول: المدير `admin` / `1234` — الموظف `reception` / `1234`
 \---
 
 ## 5\. لقطات من تشغيل البرنامج (Screenshots)
